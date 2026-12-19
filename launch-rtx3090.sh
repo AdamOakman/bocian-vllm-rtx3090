@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Uruchamia localhost-pl/Bocian-35B-A3B (S 1.01, NVFP4 W4A4) na pojedynczej RTX 3090 (24 GB)
-# z MTP=1 (skwantyzowane NVFP4), domyślnym reasoning_effort=low i FP8 KV cache.
+# z MTP=1 (skwantyzowane NVFP4), domyślnym reasoning_effort=low i NVFP4 KV cache.
 #
 # Zmierzone na RTX 3090 (24 GB, z pulpitem Windows ~1.5 GiB w WSL2, Bocian S 1.01 + MTP NVFP4 + embed INT8):
-#   VISION=0 (domyślny): 240K ctx (253,096 tok KV pool, 3.5 GB KV), ~134–145 tok/s, ~24.1 GiB VRAM
-#   VISION=1 (image:4):  160K ctx (175,912 tok KV pool, 2.6 GB KV), ~137–145 tok/s, ~24.0 GiB VRAM
+#   VISION=0 (domyślny): 416K ctx (440,996 tok KV pool, 3.5 GB KV), ~144–173 tok/s, ~23.5 GiB VRAM
+#   VISION=1 (image:4):  288K ctx (310,998 tok KV pool, 2.6 GB KV), ~118–157 tok/s, ~23.4 GiB VRAM
 #
 # Użycie:
-#   ./launch-rtx3090.sh                        # VISION=0, 240K ctx, MTP=1, reasoning=low, :8017
-#   VISION=1 ./launch-rtx3090.sh               # włączona wizja (image:4), 160K ctx
-#   MAX_LEN=131072 KV_MEM=2100000000 ./launch-rtx3090.sh  # własny rozmiar kontekstu i bufora KV
+#   ./launch-rtx3090.sh                        # VISION=0, 416K ctx, MTP=1, reasoning=low, :8017
+#   VISION=1 ./launch-rtx3090.sh               # włączona wizja (image:4), 288K ctx
+#   MAX_LEN=262144 KV_MEM=2500000000 ./launch-rtx3090.sh  # własny rozmiar kontekstu i bufora KV
 #   REASONING_EFFORT=high ./launch-rtx3090.sh  # zmiana poziomu myślenia (low|high|xhigh|off)
 #   MODEL_DIR=/inna/sciezka ./launch-rtx3090.sh
 #   PORT=8018 ./launch-rtx3090.sh              # inny port
@@ -25,7 +25,7 @@ PORT="${PORT:-8017}"
 SERVED_NAME="${SERVED_NAME:-bocian}"
 VISION="${VISION:-0}"
 MAX_IMAGES="${MAX_IMAGES:-4}"
-KV_DTYPE="${KV_DTYPE:-fp8}"
+KV_DTYPE="${KV_DTYPE:-nvfp4}"
 NVFP4_ACT_SAT="${NVFP4_ACT_SAT:-clamp}"
 REASONING_EFFORT="${REASONING_EFFORT:-low}"   # low | high | xhigh | off
 CONTAINER_NAME="${CONTAINER_NAME:-bocian-rtx3090}"
@@ -52,11 +52,11 @@ else
 fi
 
 if [ "$VISION" = "1" ]; then
-  MAX_LEN="${MAX_LEN:-${CTX:-163840}}"
+  MAX_LEN="${MAX_LEN:-${CTX:-294912}}"
   KV_MEM="${KV_MEM:-2600000000}"
   VISION_ARGS=(--limit-mm-per-prompt "{\"image\":$MAX_IMAGES,\"video\":0}")
 else
-  MAX_LEN="${MAX_LEN:-${CTX:-245760}}"
+  MAX_LEN="${MAX_LEN:-${CTX:-425984}}"
   KV_MEM="${KV_MEM:-3500000000}"
   VISION_ARGS=(
     --hf-overrides '{"language_model_only": true}'

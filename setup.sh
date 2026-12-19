@@ -70,5 +70,5 @@ fi
 
 echo ""
 echo "Gotowe! Uruchom serwer poleceniem:"
-echo "  ./launch-rtx3090.sh          # tekst-only, 240K ctx"
-echo "  VISION=1 ./launch-rtx3090.sh # z wizją (image:4), 160K ctx"
+echo "  ./launch-rtx3090.sh          # tekst-only, 416K ctx"
+echo "  VISION=1 ./launch-rtx3090.sh # z wizją (image:4), 288K ctx"

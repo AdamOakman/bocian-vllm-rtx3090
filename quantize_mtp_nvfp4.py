@@ -3,7 +3,7 @@
 to NVFP4 (nvfp4-pack-quantized, group_size=16) matching the main model format.
 
 Shrinks model_mtp.safetensors from ~1.72 GB -> ~0.55 GB (~1.16 GiB VRAM saved),
-enabling either larger context (~192K+) or Vision + 128K on a single RTX 3090.
+enabling a much larger context window (up to 416K text-only or 288K with Vision) on a single RTX 3090.
 Speculative decoding verifies every drafted token against the target model, so
 MTP quantization is mathematically lossless on output quality.
 
